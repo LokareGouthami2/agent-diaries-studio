@@ -1,29 +1,14 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { storageService } from './services/storage.service.js';
-import { recoverStuckJobs, startJobWorker, stopJobWorker } from './jobs/queue.js';
-import { prisma } from './config/prisma.js';
+import { recoverStaleJobs } from './jobs/queue.js';
 
 async function main() {
-  await storageService.ensureBuckets();
-  await recoverStuckJobs();
-  startJobWorker(800);
-
+  await recoverStaleJobs();
   const app = createApp();
-  const server = app.listen(env.port, () => {
-    console.log(
-      `[Agent Diaries Studio API] listening on http://localhost:${env.port} (MOCK_MODE=${env.mockMode})`,
-    );
+  app.listen(env.PORT, () => {
+    console.info(`Agent Diaries Studio API listening on http://localhost:${env.PORT}`);
+    console.info(`Mode: MOCK_MODE=${env.MOCK_MODE} · DISABLE_PAID_PROVIDERS=${env.DISABLE_PAID_PROVIDERS}`);
   });
-
-  const shutdown = async () => {
-    stopJobWorker();
-    server.close();
-    await prisma.$disconnect();
-    process.exit(0);
-  };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
 }
 
 main().catch((err) => {

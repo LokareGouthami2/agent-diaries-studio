@@ -1,164 +1,194 @@
-import { prisma } from '../config/prisma.js';
-import { mockVideoProvider } from '../providers/video.provider.js';
-import { confirmBudget, releaseBudget } from '../services/spending.service.js';
+import path from 'node:path';
+import { prisma } from '../lib/prisma.js';
+import { sha256 } from '../lib/security.js';
+import { concatVideosWithFfmpeg, generateMockSampleMp4 } from '../services/ffmpeg.js';
+import { createStorageKey, resolveStoragePath } from '../services/storage.js';
+import fs from 'node:fs/promises';
 
-let isProcessing = false;
-let timer: NodeJS.Timeout | null = null;
+export async function processGenerationJob(jobId: string): Promise<void> {
+  const job = await prisma.generationJob.findUnique({
+    where: { id: jobId },
+    include: { version: { include: { generation: { include: { project: true, scene: true } } } } },
+  });
+  if (!job || job.status === 'completed' || job.status === 'cancelled') return;
 
-/**
- * Crash recovery: reset any jobs left in PROCESSING when the server restarts.
- */
-export async function recoverStuckJobs(): Promise<void> {
-  const stuck = await prisma.generationJob.findMany({
-    where: { status: 'PROCESSING' },
-    include: { version: true },
+  const startedAt = Date.now();
+  await prisma.generationJob.update({
+    where: { id: job.id },
+    data: { status: 'processing', attempts: { increment: 1 } },
+  });
+  await prisma.generationVersion.update({
+    where: { id: job.versionId },
+    data: { status: 'processing' },
   });
 
-  for (const job of stuck) {
-    await prisma.generationJob.update({
-      where: { id: job.id },
-      data: {
-        status: 'FAILED',
-        errorMessage: 'Server restarted while job was processing. Reservation released.',
-        completedAt: new Date(),
-      },
-    });
-    await prisma.generationVersion.update({
-      where: { id: job.versionId },
-      data: { status: 'FAILED', errorMessage: 'Interrupted by server restart.' },
-    });
-    await releaseBudget(job.versionId);
-  }
-}
-
-export async function processNextJob(): Promise<boolean> {
-  if (isProcessing) return false;
-  isProcessing = true;
-
   try {
-    const job = await prisma.generationJob.findFirst({
-      where: { status: { in: ['PENDING', 'QUEUED'] } },
-      orderBy: { createdAt: 'asc' },
-      include: {
-        version: {
-          include: {
-            generation: {
-              include: {
-                project: true,
-                scene: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!job) return false;
-
-    const { version } = job;
-    const { project, scene } = version.generation;
-
-    await prisma.generationJob.update({
-      where: { id: job.id },
-      data: { status: 'PROCESSING', startedAt: new Date(), heartbeatAt: new Date(), attempts: { increment: 1 } },
-    });
-    await prisma.generationVersion.update({
-      where: { id: version.id },
-      data: { status: 'PROCESSING' },
-    });
-    await prisma.scene.update({
-      where: { id: scene.id },
-      data: { status: 'PROCESSING' },
-    });
-    await prisma.promptHistory.updateMany({
-      where: { versionId: version.id },
-      data: { status: 'PROCESSING' },
-    });
-
-    try {
-      const simulateFailure = version.originalPrompt.toLowerCase().includes('[simulate_fail]');
-      const result = await mockVideoProvider.generateAndRetrieve({
-        prompt: version.finalProviderPrompt,
-        aspectRatio: version.aspectRatio as '16:9' | '9:16',
-        resolution: version.resolution as '360p' | '720p' | '1080p' | '4K',
-        durationSec: version.durationSec,
-        simulateFailure,
-      });
-
-      const asset = await prisma.asset.create({
-        data: {
-          userId: project.userId,
-          name: `scene-${String(scene.sceneNumber).padStart(2, '0')}-v${version.versionNumber}.mp4`,
-          kind: 'video-clip',
-          folder: `Generations/${project.title}`,
-          mimeType: 'video/mp4',
-          sizeBytes: result.storedFile.sizeBytes,
-          storageKey: result.storedFile.storageKey,
-          sha256Hash: result.storedFile.sha256Hash,
-          tagsJson: JSON.stringify([version.resolution, version.aspectRatio, 'mock']),
-        },
-      });
-
-      await confirmBudget(version.id, result.actualCostUsd);
-
-      await prisma.generationVersion.update({
-        where: { id: version.id },
-        data: {
-          status: 'COMPLETED',
-          providerJobId: result.providerJobId,
-          outputAssetId: asset.id,
-          actualCostUsd: result.actualCostUsd,
-        },
-      });
-      await prisma.scene.update({
-        where: { id: scene.id },
-        data: { status: 'COMPLETED', activeVersionId: version.id },
-      });
-      await prisma.promptHistory.updateMany({
-        where: { versionId: version.id },
-        data: { status: 'COMPLETED', actualCostUsd: result.actualCostUsd },
-      });
-      await prisma.generationJob.update({
-        where: { id: job.id },
-        data: { status: 'COMPLETED', completedAt: new Date() },
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Generation failed.';
-      await releaseBudget(version.id);
-      await prisma.generationVersion.update({
-        where: { id: version.id },
-        data: { status: 'FAILED', errorMessage: message },
-      });
-      await prisma.scene.update({
-        where: { id: scene.id },
-        data: { status: 'FAILED' },
-      });
-      await prisma.promptHistory.updateMany({
-        where: { versionId: version.id },
-        data: { status: 'FAILED', errorMessage: message, actualCostUsd: 0 },
-      });
-      await prisma.generationJob.update({
-        where: { id: job.id },
-        data: { status: 'FAILED', errorMessage: message, completedAt: new Date() },
-      });
+    if (job.providerId === 'gemini-omni-paid') {
+      throw new Error('Paid video providers are disabled by free-first policy.');
     }
 
-    return true;
-  } finally {
-    isProcessing = false;
+    const storageKey = createStorageKey('generations', '.mp4');
+    const outputPath = resolveStoragePath(storageKey);
+    const ratio = (job.version.generation.project.aspectRatio === '9:16' ? '9:16' : '16:9') as '16:9' | '9:16';
+    const sizeBytes = await generateMockSampleMp4(outputPath, Math.min(job.version.durationSec, 5), ratio);
+    const buf = await fs.readFile(outputPath);
+
+    const asset = await prisma.asset.create({
+      data: {
+        userId: job.userId,
+        name: `sample_${job.version.generation.scene?.number ?? 1}_v${job.version.version}.mp4`,
+        mimeType: 'video/mp4',
+        sizeBytes,
+        sha256Hash: sha256(buf),
+        storageKey,
+        mediaOrigin: 'MOCK_SAMPLE',
+        tagsJson: JSON.stringify(['mock-sample']),
+      },
+    });
+
+    await prisma.generationVersion.update({
+      where: { id: job.versionId },
+      data: { status: 'completed', outputAssetId: asset.id },
+    });
+    await prisma.generationJob.update({
+      where: { id: job.id },
+      data: { status: 'completed', errorInfo: null },
+    });
+    if (job.version.generation.sceneId) {
+      await prisma.scene.update({
+        where: { id: job.version.generation.sceneId },
+        data: { status: 'completed', mediaOrigin: 'MOCK_SAMPLE' },
+      });
+    }
+    await prisma.promptHistory.create({
+      data: {
+        userId: job.userId,
+        projectName: job.version.generation.project.title,
+        sceneTitle: job.version.generation.scene?.title ?? 'Untitled Scene',
+        providerId: job.providerId,
+        mediaOrigin: 'MOCK_SAMPLE',
+        prompt: job.version.originalPrompt,
+        status: 'completed',
+        durationSec: job.version.durationSec,
+      },
+    });
+    await prisma.resourceUsageLog.create({
+      data: {
+        userId: job.userId,
+        providerTier: 'mock',
+        action: 'generation',
+        cpuTimeMs: Date.now() - startedAt,
+        storageDeltaBytes: sizeBytes,
+        status: 'completed',
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Generation failed.';
+    await prisma.generationVersion.update({
+      where: { id: job.versionId },
+      data: { status: 'failed', errorInfo: message },
+    });
+    await prisma.generationJob.update({
+      where: { id: job.id },
+      data: { status: 'failed', errorInfo: message },
+    });
+    if (job.version.generation.sceneId) {
+      await prisma.scene.update({
+        where: { id: job.version.generation.sceneId },
+        data: { status: 'failed' },
+      });
+    }
+    await prisma.resourceUsageLog.create({
+      data: {
+        userId: job.userId,
+        providerTier: 'mock',
+        action: 'generation',
+        cpuTimeMs: Date.now() - startedAt,
+        storageDeltaBytes: 0,
+        status: 'failed',
+      },
+    });
   }
 }
 
-export function startJobWorker(intervalMs = 800): void {
-  if (timer) return;
-  timer = setInterval(() => {
-    void processNextJob();
-  }, intervalMs);
+export async function processExportJob(exportJobId: string): Promise<void> {
+  const job = await prisma.exportJob.findUnique({
+    where: { id: exportJobId },
+    include: { project: true },
+  });
+  if (!job || job.status === 'completed') return;
+
+  await prisma.exportJob.update({ where: { id: job.id }, data: { status: 'processing' } });
+  const startedAt = Date.now();
+
+  try {
+    const assets = await prisma.asset.findMany({
+      where: {
+        userId: job.userId,
+        mimeType: 'video/mp4',
+        mediaOrigin: { in: ['MOCK_SAMPLE', 'IMPORTED', 'GENERATED_LOCAL'] },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 10,
+    });
+
+    const storageKey = createStorageKey('exports', '.mp4');
+    const outputPath = resolveStoragePath(storageKey);
+    const res = job.resolution === '1080p' ? '1080p' : '720p';
+
+    let sizeBytes: number;
+    if (assets.length > 0) {
+      const inputs = assets.map((a) => resolveStoragePath(a.storageKey));
+      sizeBytes = await concatVideosWithFfmpeg(inputs, outputPath, res);
+    } else {
+      sizeBytes = await generateMockSampleMp4(outputPath, 3, job.project.aspectRatio === '9:16' ? '9:16' : '16:9');
+    }
+
+    const buf = await fs.readFile(outputPath);
+    const asset = await prisma.asset.create({
+      data: {
+        userId: job.userId,
+        name: `${job.project.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${res}.mp4`,
+        mimeType: 'video/mp4',
+        sizeBytes,
+        sha256Hash: sha256(buf),
+        storageKey,
+        mediaOrigin: 'EDITED_EXPORT',
+        tagsJson: JSON.stringify(['export', res]),
+      },
+    });
+
+    await prisma.exportJob.update({
+      where: { id: job.id },
+      data: { status: 'completed', outputAssetId: asset.id },
+    });
+    await prisma.resourceUsageLog.create({
+      data: {
+        userId: job.userId,
+        providerTier: 'local',
+        action: 'ffmpeg_export',
+        cpuTimeMs: Date.now() - startedAt,
+        storageDeltaBytes: sizeBytes,
+        status: 'completed',
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Export failed.';
+    await prisma.exportJob.update({
+      where: { id: job.id },
+      data: { status: 'failed', errorInfo: message },
+    });
+  }
 }
 
-export function stopJobWorker(): void {
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
+export async function recoverStaleJobs(): Promise<void> {
+  await prisma.generationJob.updateMany({
+    where: { status: 'processing' },
+    data: { status: 'failed', errorInfo: 'Interrupted by server restart. Please retry.' },
+  });
+  await prisma.exportJob.updateMany({
+    where: { status: 'processing' },
+    data: { status: 'failed', errorInfo: 'Interrupted by server restart. Please retry.' },
+  });
+  void path;
 }

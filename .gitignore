@@ -1,34 +1,29 @@
 # Dependencies
 node_modules/
-.pnp/
+.pnp
 .pnp.js
 
 # Builds
 dist/
 build/
-coverage/
+.vite/
 
 # Environment & Secrets
 .env
 .env.local
 .env.*.local
-*.key
-*.pem
 
-# Databases & Runtime Media
+# Database & Private Media Storage
 *.db
 *.db-journal
-*.sqlite
-*.sqlite-journal
-storage/uploads/*
-storage/references/*
-storage/generations/*
-storage/exports/*
-storage/previews/*
-!storage/**/.gitkeep
+storage/uploads/
+storage/references/
+storage/generations/
+storage/exports/
+storage/previews/
 
 # Logs & OS
+logs/
 *.log
-npm-debug.log*
 .DS_Store
 Thumbs.db

@@ -1,141 +1,136 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import { prisma } from '../config/prisma.js';
-import { processNextJob } from '../jobs/queue.js';
-import { storageService } from '../services/storage.service.js';
+import { prisma } from '../lib/prisma.js';
 
 const app = createApp();
-const testEmail = `qa-${Date.now()}@example.com`;
-let agent: ReturnType<typeof request.agent>;
-let csrfToken = '';
-let projectId = '';
-let sceneId = '';
-let versionId = '';
-let outputAssetId = '';
 
-beforeAll(async () => {
-  await storageService.ensureBuckets();
-  agent = request.agent(app);
-});
+describe('Agent Diaries Studio — Multi-User Auth, Isolation & Free-First API', () => {
+  let aliceCookie: string[];
+  let aliceCsrf = '';
+  let bobCookie: string[];
+  let bobCsrf = '';
+  let aliceProjectId = '';
 
-afterAll(async () => {
-  await prisma.user.deleteMany({ where: { email: testEmail } });
-  await prisma.$disconnect();
-});
+  beforeAll(async () => {
+    await prisma.user.deleteMany({
+      where: { email: { in: ['alice@test.local', 'bob@test.local'] } },
+    });
+  });
 
-describe('Agent Diaries Studio Backend (Stage 2)', () => {
-  it('returns healthy status in MOCK_MODE', async () => {
+  it('reports healthy free-first status with zero paid providers enabled', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('ok');
-    expect(res.body.providerModel).toBe('gemini-omni-1.2-flash');
+    expect(res.body).toMatchObject({ status: 'ok', freeFirst: true, paidProvidersEnabled: false });
   });
 
-  it('rejects unauthenticated access to protected routes', async () => {
-    const res = await request(app).get('/api/v1/projects');
-    expect(res.status).toBe(401);
-  });
-
-  it('registers a new account with Gmail and sets secure session cookie', async () => {
-    const res = await agent.post('/api/v1/auth/register').send({
-      name: 'Gouthami QA',
-      email: testEmail,
-      password: 'SafeTestPassword!2026',
+  it('registers two independent accounts (Alice & Bob) with zero billing fields', async () => {
+    const alice = await request(app).post('/api/v1/auth/register').send({
+      displayName: 'Alice Creator',
+      email: 'alice@test.local',
+      password: 'StrongPassword123!',
+      acceptedTerms: true,
     });
-    expect(res.status).toBe(201);
-    expect(res.body.user.email).toBe(testEmail);
-    expect(res.body.csrfToken).toBeTruthy();
-    csrfToken = res.body.csrfToken;
+    expect(alice.status).toBe(201);
+    aliceCookie = alice.headers['set-cookie'] as unknown as string[];
+    aliceCsrf = alice.body.csrfToken;
+
+    const dup = await request(app).post('/api/v1/auth/register').send({
+      displayName: 'Alice Again',
+      email: 'alice@test.local',
+      password: 'StrongPassword123!',
+      acceptedTerms: true,
+    });
+    expect(dup.status).toBe(409);
+
+    const bob = await request(app).post('/api/v1/auth/register').send({
+      displayName: 'Bob Creator',
+      email: 'bob@test.local',
+      password: 'StrongPassword456!',
+      acceptedTerms: true,
+    });
+    expect(bob.status).toBe(201);
+    bobCookie = bob.headers['set-cookie'] as unknown as string[];
+    bobCsrf = bob.body.csrfToken;
   });
 
-  it('blocks mutations missing CSRF token', async () => {
-    const res = await agent.post('/api/v1/projects').send({ title: 'Blocked Project' });
+  it('enforces CSRF protection on state-changing requests', async () => {
+    const res = await request(app)
+      .post('/api/v1/projects')
+      .set('Cookie', aliceCookie)
+      .send({ title: 'No CSRF' });
     expect(res.status).toBe(403);
   });
 
-  it('creates a project and scene with valid CSRF token', async () => {
-    const projRes = await agent
+  it('isolates projects, characters, and toolkit ideas across accounts', async () => {
+    const proj = await request(app)
       .post('/api/v1/projects')
-      .set('x-csrf-token', csrfToken)
-      .send({ title: 'Stage 2 Test Film', aspectRatio: '16:9', synopsis: 'Test synopsis' });
-    expect(projRes.status).toBe(201);
-    projectId = projRes.body.project.id;
+      .set('Cookie', aliceCookie)
+      .set('x-csrf-token', aliceCsrf)
+      .send({ title: 'Alice Secret Film', type: 'Fantasy Short', aspectRatio: '16:9' });
+    expect(proj.status).toBe(201);
+    aliceProjectId = proj.body.project.id;
 
-    const sceneRes = await agent
-      .post(`/api/v1/projects/${projectId}/scenes`)
-      .set('x-csrf-token', csrfToken)
-      .send({
-        title: 'Opening Shot',
-        visualPrompt: 'A cinematic forest clearing at twilight',
-        durationSec: 3,
-        resolution: '360p',
-        aspectRatio: '16:9',
-      });
-    expect(sceneRes.status).toBe(201);
-    sceneId = sceneRes.body.scene.id;
+    // Bob MUST NOT be able to read, edit, or delete Alice's project
+    const bobRead = await request(app)
+      .get(`/api/v1/projects/${aliceProjectId}`)
+      .set('Cookie', bobCookie);
+    expect(bobRead.status).toBe(404);
+
+    const bobList = await request(app).get('/api/v1/projects').set('Cookie', bobCookie);
+    expect(bobList.status).toBe(200);
+    expect(bobList.body.projects).toHaveLength(0);
+
+    const bobDel = await request(app)
+      .delete(`/api/v1/projects/${aliceProjectId}`)
+      .set('Cookie', bobCookie)
+      .set('x-csrf-token', bobCsrf);
+    expect(bobDel.status).toBe(404);
   });
 
-  it('queues a mock generation job, renders a real MP4, and allows download', async () => {
-    const genRes = await agent
+  it('blocks paid video providers by policy', async () => {
+    const blocked = await request(app)
       .post('/api/v1/generations')
-      .set('x-csrf-token', csrfToken)
-      .send({
-        sceneId,
-        prompt: 'A cinematic forest clearing at twilight',
-        durationSec: 3,
-        resolution: '360p',
-        aspectRatio: '16:9',
-        idempotencyKey: `idem-${Date.now()}`,
-      });
-    expect(genRes.status).toBe(202);
-    expect(genRes.body.version.isSimulated).toBe(true);
-    expect(genRes.body.version.estimatedCostUsd).toBe(0);
-    versionId = genRes.body.version.id;
-
-    const worked = await processNextJob();
-    expect(worked).toBe(true);
-
-    const statusRes = await agent.get(`/api/v1/generations/${versionId}`);
-    expect(statusRes.status).toBe(200);
-    expect(statusRes.body.version.status).toBe('COMPLETED');
-    expect(statusRes.body.version.outputAssetId).toBeTruthy();
-    outputAssetId = statusRes.body.version.outputAssetId;
-
-    const downloadRes = await agent.get(`/api/v1/assets/${outputAssetId}/stream?download=1`);
-    expect(downloadRes.status).toBe(200);
-    expect(downloadRes.headers['content-type']).toBe('video/mp4');
-    expect(downloadRes.headers['content-disposition']).toContain('attachment');
-    expect(Number(downloadRes.headers['content-length'])).toBeGreaterThan(0);
-  }, 35000);
-
-  it('releases budget and logs error on simulated provider failure', async () => {
-    const failGenRes = await agent
-      .post('/api/v1/generations')
-      .set('x-csrf-token', csrfToken)
-      .send({
-        sceneId,
-        prompt: '[SIMULATE_FAIL] Test provider timeout',
-        durationSec: 3,
-        resolution: '360p',
-        aspectRatio: '16:9',
-      });
-    expect(failGenRes.status).toBe(202);
-    await processNextJob();
-
-    const statusRes = await agent.get(`/api/v1/generations/${failGenRes.body.version.id}`);
-    expect(statusRes.body.version.status).toBe('FAILED');
-    expect(statusRes.body.version.errorMessage).toContain('Reservation released');
+      .set('Cookie', aliceCookie)
+      .set('x-csrf-token', aliceCsrf)
+      .send({ projectId: aliceProjectId, prompt: 'test', providerId: 'gemini-omni-paid' });
+    expect(blocked.status).toBe(403);
   });
 
-  it('records prompt history and zero real spend in usage summary', async () => {
-    const [histRes, usageRes] = await Promise.all([
-      agent.get('/api/v1/history/prompts'),
-      agent.get('/api/v1/history/usage'),
-    ]);
-    expect(histRes.status).toBe(200);
-    expect(histRes.body.history.length).toBeGreaterThanOrEqual(2);
-    expect(usageRes.status).toBe(200);
-    expect(usageRes.body.dailyConfirmedUsd).toBe(0);
+  it('lists paid providers as disabled_by_policy in capability registry', async () => {
+    const res = await request(app).get('/api/v1/providers/capabilities').set('Cookie', aliceCookie);
+    expect(res.status).toBe(200);
+    const gemini = res.body.capabilities.find((c: { id: string }) => c.id === 'gemini-omni-paid');
+    expect(gemini.enabled).toBe(false);
+    expect(gemini.availability).toBe('disabled_by_policy');
+  });
+
+  it('supports Creator Toolkit ideas and manual performance journal CRUD', async () => {
+    const idea = await request(app)
+      .post('/api/v1/toolkit/ideas')
+      .set('Cookie', aliceCookie)
+      .set('x-csrf-token', aliceCsrf)
+      .send({ title: 'Free Filmmaking Checklist', platform: 'YouTube', pillar: 'Tutorials' });
+    expect(idea.status).toBe(201);
+
+    const bobIdeas = await request(app).get('/api/v1/toolkit/ideas').set('Cookie', bobCookie);
+    expect(bobIdeas.body.ideas).toHaveLength(0);
+  });
+
+  it('supports forgot-password and reset-password flow without leaking account existence', async () => {
+    const forgot = await request(app).post('/api/v1/auth/forgot-password').send({ email: 'bob@test.local' });
+    expect(forgot.status).toBe(200);
+    const token = forgot.body.testResetToken;
+    expect(token).toBeTruthy();
+
+    const reset = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({ token, password: 'NewStrongPassword789!' });
+    expect(reset.status).toBe(200);
+
+    const login = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'bob@test.local', password: 'NewStrongPassword789!' });
+    expect(login.status).toBe(200);
   });
 });

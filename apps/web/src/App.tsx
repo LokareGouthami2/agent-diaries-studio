@@ -1,46 +1,50 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AppShell } from '@/components/AppShell';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { StoryBuilderPage } from '@/pages/StoryBuilderPage';
-import { CharactersPage } from '@/pages/CharactersPage';
-import { StudioPage } from '@/pages/StudioPage';
-import { StylesPage } from '@/pages/StylesPage';
-import { EditorPage } from '@/pages/EditorPage';
-import { LibraryPage } from '@/pages/LibraryPage';
-import { HistoryPage } from '@/pages/HistoryPage';
-import { SettingsPage } from '@/pages/SettingsPage';
-import { LoginPage } from '@/pages/LoginPage';
-
-const queryClient = new QueryClient();
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { StudioShell } from './layouts/StudioShell';
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  ResetPasswordPage,
+  SignupPage,
+  WelcomePage,
+} from './features/auth/AuthPages';
+import { OnboardingPage } from './features/onboarding/OnboardingPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
+import { CreatorToolkitPage } from './features/toolkit/CreatorToolkitPage';
+import { StoryBuilderPage } from './features/story/StoryBuilderPage';
+import { CharactersPage } from './features/characters/CharactersPage';
+import { StylesPage } from './features/styles/StylesPage';
+import { StudioPage } from './features/studio/StudioPage';
+import { EditorPage } from './features/editor/EditorPage';
+import { LibraryPage } from './features/library/LibraryPage';
+import { HistoryPage } from './features/history/HistoryPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <HashRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/*"
-            element={
-              <AppShell>
-                <Routes>
-                  <Route path="/" element={<DashboardPage />} />
-                  <Route path="/story" element={<StoryBuilderPage />} />
-                  <Route path="/characters" element={<CharactersPage />} />
-                  <Route path="/studio" element={<StudioPage />} />
-                  <Route path="/styles" element={<StylesPage />} />
-                  <Route path="/editor" element={<EditorPage />} />
-                  <Route path="/library" element={<LibraryPage />} />
-                  <Route path="/history" element={<HistoryPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </AppShell>
-            }
-          />
-        </Routes>
-      </HashRouter>
-    </QueryClientProvider>
+    <Routes>
+      {/* Public Auth & Onboarding Routes */}
+      <Route path="/welcome" element={<WelcomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
+
+      {/* Authenticated Studio Shell Routes */}
+      <Route element={<StudioShell />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/toolkit" element={<CreatorToolkitPage />} />
+        <Route path="/studio" element={<StudioPage />} />
+        <Route path="/story" element={<StoryBuilderPage />} />
+        <Route path="/characters" element={<CharactersPage />} />
+        <Route path="/styles" element={<StylesPage />} />
+        <Route path="/editor" element={<EditorPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

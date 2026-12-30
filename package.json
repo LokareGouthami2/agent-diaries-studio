@@ -1,21 +1,22 @@
 {
   "name": "agent-diaries-studio",
   "private": true,
-  "version": "0.1.0",
-  "description": "Agent Diaries Studio — AI Filmmaking and Creative Production Platform",
+  "version": "0.2.0",
+  "description": "Free-first AI filmmaking and creative production platform",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm --workspace @agent-diaries/web run dev",
-    "dev:web": "npm --workspace @agent-diaries/web run dev",
-    "dev:server": "npm --workspace @agent-diaries/server run dev",
-    "build": "npm --workspace @agent-diaries/web run build",
-    "build:server": "npm --workspace @agent-diaries/server run build",
-    "db:push": "npm --workspace @agent-diaries/server run db:generate && npm --workspace @agent-diaries/server run db:push",
-    "test": "npm --workspace @agent-diaries/web run test",
-    "test:server": "npm --workspace @agent-diaries/server run test",
-    "typecheck": "npm --workspace @agent-diaries/web run typecheck && npm --workspace @agent-diaries/server run typecheck"
+    "dev": "npm --workspace=apps/web run dev",
+    "dev:server": "npm --workspace=apps/server run dev",
+    "build": "npm --workspace=apps/web run build && npm --workspace=apps/server run build",
+    "test": "npm --workspace=apps/web run test && npm --workspace=apps/server run test",
+    "typecheck": "npm --workspace=apps/web run typecheck && npm --workspace=apps/server run typecheck",
+    "db:push": "npm --workspace=apps/server run db:push",
+    "db:generate": "npm --workspace=apps/server run db:generate"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "Agent Diaries Studio",
+  "short_name": "Agent Diaries",
+  "description": "Free-first AI filmmaking and creative production platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#100d16",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/demo/image_1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
