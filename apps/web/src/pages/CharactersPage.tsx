@@ -99,13 +99,17 @@ export function CharactersPage() {
                 </div>
                 <div className="row" style={{ gap: 8, marginTop: 6 }}>
                   <span className="badge badge-violet">{char.role}</span>
-                  <span className="text-xs text-muted">{char.referenceUrls.length} ref images</span>
+                  <span className="text-xs text-muted">
+                    {char.referenceUrls.length} ref {char.referenceUrls.length === 1 ? 'image' : 'images'}
+                  </span>
                 </div>
                 <p className="text-xs text-secondary" style={{ margin: '10px 0 0' }}>
                   {char.shortDescription}
                 </p>
                 <div className="project-meta-footer">
-                  <span>Used in {char.projectIds.length} projects</span>
+                  <span>
+                    Used in {char.projectIds.length} {char.projectIds.length === 1 ? 'project' : 'projects'}
+                  </span>
                   <span style={{ color: active?.id === char.id ? 'var(--accent-lavender)' : 'var(--text-primary)' }}>
                     {active?.id === char.id ? 'Inspecting' : 'Open Profile'}
                   </span>

@@ -10,8 +10,12 @@
   "scripts": {
     "dev": "npm --workspace @agent-diaries/web run dev",
     "dev:web": "npm --workspace @agent-diaries/web run dev",
+    "dev:server": "npm --workspace @agent-diaries/server run dev",
     "build": "npm --workspace @agent-diaries/web run build",
+    "build:server": "npm --workspace @agent-diaries/server run build",
+    "db:push": "npm --workspace @agent-diaries/server run db:generate && npm --workspace @agent-diaries/server run db:push",
     "test": "npm --workspace @agent-diaries/web run test",
-    "typecheck": "npm --workspace @agent-diaries/web run typecheck"
+    "test:server": "npm --workspace @agent-diaries/server run test",
+    "typecheck": "npm --workspace @agent-diaries/web run typecheck && npm --workspace @agent-diaries/server run typecheck"
   }
 }

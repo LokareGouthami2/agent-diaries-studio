@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         String        @default("owner")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  projects     Project[]
+  characters   Character[]
+  visualStyles VisualStyle[]
+  assets       Asset[]
+  usageLedger  UsageLedger[]
+  settings     AppSetting?
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  csrfToken String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AppSetting {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyBudgetUsd        Float    @default(25.0)
+  warningThresholdPct   Int      @default(80)
+  mockMode              Boolean  @default(true)
+  defaultAspectRatio    String   @default("16:9")
+  defaultResolution     String   @default("720p")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model VisualStyle {
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  category           String
+  description        String
+  colorPaletteJson   String    @default("[]")
+  lighting           String    @default("")
+  texture            String    @default("")
+  camera             String    @default("")
+  promptInstructions String    @default("")
+  isCustom           Boolean   @default(false)
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  projects           Project[]
+
+  @@index([userId])
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  projectType      String        @default("Short Film")
+  aspectRatio      String        @default("16:9")
+  status           String        @default("Story Draft")
+  synopsis         String        @default("")
+  styleId          String?
+  style            VisualStyle?  @relation(fields: [styleId], references: [id], onDelete: SetNull)
+  thumbnailUrl     String        @default("./assets/whispering-door.png")
+  totalDurationSec Int           @default(0)
+  archivedAt       DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  story            Story?
+  scenes           Scene[]
+  generations      Generation[]
+  timeline         Timeline?
+  exportJobs       ExportJob[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Story {
+  id              String   @id @default(cuid())
+  projectId       String   @unique
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title           String
+  concept         String   @default("")
+  genre           String   @default("Drama")
+  targetAudience  String   @default("General")
+  tone            String   @default("Atmospheric & Wonder")
+  narrativeStyle  String   @default("")
+  targetDuration  Int      @default(60)
+  sceneCount      Int      @default(4)
+  dialogueDensity String   @default("Low")
+  narrationOn     Boolean  @default(true)
+  platform        String   @default("YouTube (16:9)")
+  actsJson        String   @default("[]")
+  approved        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Character {
+  id               String               @id @default(cuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code             String
+  name             String
+  role             String               @default("Protagonist")
+  shortDescription String               @default("")
+  personality      String               @default("")
+  backstory        String               @default("")
+  hairAndFace      String               @default("")
+  skinTone         String               @default("")
+  wardrobe         String               @default("")
+  accessories      String               @default("")
+  keyProp          String               @default("")
+  movementAndVoice String               @default("")
+  speakingStyle    String               @default("")
+  avatarUrl        String               @default("./assets/char-elias.png")
+  identityLocked   Boolean              @default(true)
+  archivedAt       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  references       CharacterReference[]
+
+  @@index([userId])
+}
+
+model Asset {
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  kind         String
+  folder       String               @default("Uploads")
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String               @unique
+  sha256Hash   String?
+  tagsJson     String               @default("[]")
+  deletedAt    DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  charRefs     CharacterReference[]
+  genVersions  GenerationVersion[]
+  audioAssets  AudioAsset[]
+  exportJobs   ExportJob[]
+
+  @@index([userId])
+  @@index([sha256Hash])
+}
+
+model CharacterReference {
+  id          String    @id @default(cuid())
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  assetId     String
+  asset       Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  isPrimary   Boolean   @default(false)
+  label       String    @default("Reference")
+  createdAt   DateTime  @default(now())
+
+  @@index([characterId])
+}
+
+model Scene {
+  id               String       @id @default(cuid())
+  projectId        String
+  project          Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sceneNumber      Int
+  title            String
+  summary          String       @default("")
+  visualPrompt     String       @default("")
+  environment      String       @default("")
+  lighting         String       @default("")
+  cameraAngle      String       @default("Medium shot")
+  cameraMovement   String       @default("Slow push in")
+  characterActions String       @default("")
+  dialogue         String       @default("")
+  narration        String       @default("")
+  characterIdsJson String       @default("[]")
+  durationSec      Int          @default(6)
+  aspectRatio      String       @default("16:9")
+  resolution       String       @default("720p")
+  status           String       @default("PENDING")
+  activeVersionId  String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  generations      Generation[]
+
+  @@index([projectId, sceneNumber])
+}
+
+model Generation {
+  id        String              @id @default(cuid())
+  projectId String
+  project   Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sceneId   String
+  scene     Scene               @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  createdAt DateTime            @default(now())
+  versions  GenerationVersion[]
+
+  @@index([sceneId])
+}
+
+model GenerationVersion {
+  id                  String         @id @default(cuid())
+  generationId        String
+  generation          Generation     @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  versionNumber       Int
+  originalPrompt      String
+  finalProviderPrompt String
+  providerId          String         @default("mock")
+  modelId             String         @default("gemini-omni-1.2-flash")
+  resolution          String         @default("720p")
+  durationSec         Int            @default(6)
+  aspectRatio         String         @default("16:9")
+  referenceAssetIds   String         @default("[]")
+  providerJobId       String?
+  outputAssetId       String?
+  outputAsset         Asset?         @relation(fields: [outputAssetId], references: [id], onDelete: SetNull)
+  status              String         @default("PENDING")
+  estimatedCostUsd    Float          @default(0)
+  actualCostUsd       Float?
+  isSimulated         Boolean        @default(true)
+  errorMessage        String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  job                 GenerationJob?
+  promptHistory       PromptHistory?
+
+  @@index([generationId])
+}
+
+model GenerationJob {
+  id             String            @id @default(cuid())
+  versionId      String            @unique
+  version        GenerationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  idempotencyKey String?           @unique
+  status         String            @default("PENDING")
+  attempts       Int               @default(0)
+  maxAttempts    Int               @default(3)
+  errorMessage   String?
+  heartbeatAt    DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status])
+}
+
+model PromptHistory {
+  id               String            @id @default(cuid())
+  versionId        String            @unique
+  version          GenerationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  projectId        String
+  projectTitle     String
+  sceneTitle       String
+  prompt           String
+  modelId          String
+  status           String
+  estimatedCostUsd Float
+  actualCostUsd    Float?
+  durationSec      Int
+  resolution       String
+  isSimulated      Boolean           @default(true)
+  errorMessage     String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model Timeline {
+  id        String          @id @default(cuid())
+  projectId String          @unique
+  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  tracks    TimelineTrack[]
+}
+
+model TimelineTrack {
+  id         String         @id @default(cuid())
+  timelineId String
+  timeline   Timeline       @relation(fields: [timelineId], references: [id], onDelete: Cascade)
+  name       String
+  kind       String
+  orderIndex Int            @default(0)
+  muted      Boolean        @default(false)
+  clips      TimelineClip[]
+
+  @@index([timelineId])
+}
+
+model TimelineClip {
+  id           String        @id @default(cuid())
+  trackId      String
+  track        TimelineTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  sceneId      String?
+  label        String
+  startSec     Float         @default(0)
+  durationSec  Float         @default(5)
+  trimStartSec Float         @default(0)
+  trimEndSec   Float         @default(5)
+  transitionIn String        @default("cut")
+  volume       Int           @default(100)
+
+  @@index([trackId])
+}
+
+model AudioAsset {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  category  String   @default("music")
+  duration  Float?
+  createdAt DateTime @default(now())
+}
+
+model ExportJob {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  outputAssetId String?
+  outputAsset Asset?   @relation(fields: [outputAssetId], references: [id], onDelete: SetNull)
+  fileName    String
+  resolution  String   @default("720p")
+  fps         Int      @default(24)
+  status      String   @default("PENDING")
+  errorMessage String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model UsageLedger {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionId     String?
+  entryType     String   @default("VIDEO_GENERATION")
+  state         String   @default("RESERVED")
+  estimatedUsd  Float    @default(0)
+  actualUsd     Float?
+  isSimulated   Boolean  @default(true)
+  description   String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([state])
+}

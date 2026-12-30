@@ -1,18 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clapperboard, Lock } from 'lucide-react';
+import { Clapperboard, Lock, UserPlus } from 'lucide-react';
 import { useStudioStore } from '@/stores/studioStore';
+import { checkBackendHealth, loginAccount, registerAccount } from '@/services/api';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useStudioStore();
-  const [email, setEmail] = useState('elena@agentdiaries.studio');
+  const { login, updateSettings } = useStudioStore();
+  const [mode, setMode] = useState<'register' | 'login'>('register');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
 
-  function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    void checkBackendHealth().then((h) => setBackendOnline(Boolean(h)));
+  }, []);
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    login();
-    navigate('/');
+    setError('');
+    setSubmitting(true);
+    try {
+      if (backendOnline) {
+        const res =
+          mode === 'register'
+            ? await registerAccount({ name: name.trim(), email: email.trim(), password })
+            : await loginAccount({ email: email.trim(), password });
+        updateSettings({ ownerName: res.user.name });
+      }
+      login();
+      navigate('/');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -25,7 +50,7 @@ export function LoginPage() {
         padding: 20,
       }}
     >
-      <form onSubmit={handleSubmit} className="panel stack-md" style={{ width: '100%', maxWidth: 400, padding: 28 }}>
+      <form onSubmit={handleSubmit} className="panel stack-md" style={{ width: '100%', maxWidth: 420, padding: 28 }}>
         <div className="row" style={{ gap: 12 }}>
           <div className="brand-mark">
             <Clapperboard size={18} />
@@ -36,14 +61,71 @@ export function LoginPage() {
           </div>
         </div>
 
+        <div className="segmented" role="group" aria-label="Authentication mode" style={{ alignSelf: 'stretch' }}>
+          <button
+            type="button"
+            className={mode === 'register' ? 'active' : ''}
+            style={{ flex: 1, justifyContent: 'center' }}
+            onClick={() => { setMode('register'); setError(''); }}
+          >
+            <UserPlus size={13} />
+            Create Account
+          </button>
+          <button
+            type="button"
+            className={mode === 'login' ? 'active' : ''}
+            style={{ flex: 1, justifyContent: 'center' }}
+            onClick={() => { setMode('login'); setError(''); }}
+          >
+            <Lock size={13} />
+            Sign In
+          </button>
+        </div>
+
         <p className="text-xs text-secondary" style={{ margin: 0 }}>
-          Single-owner workspace preview. Stage 2 connects Argon2id hashing, HTTP-only session cookies, CSRF tokens, and
-          login rate limiting.
+          {backendOnline === true
+            ? 'Connected to local free backend (SQLite + scrypt password hashing + HTTP-only cookies).'
+            : 'Demo preview mode: start the local backend (npm run dev:server) to create a persistent free account with your Gmail.'}
         </p>
 
+        {error && (
+          <div
+            className="text-xs text-error"
+            style={{
+              background: 'var(--status-error-bg)',
+              border: '1px solid rgba(255,180,171,0.35)',
+              borderRadius: 'var(--radius-md)',
+              padding: '8px 12px',
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {mode === 'register' && (
+          <label className="field">
+            <span className="field-label">Your name</span>
+            <input
+              type="text"
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Gouthami"
+              required
+            />
+          </label>
+        )}
+
         <label className="field">
-          <span className="field-label">Owner email</span>
-          <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <span className="field-label">Gmail / Email</span>
+          <input
+            type="email"
+            className="input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@gmail.com"
+            required
+          />
         </label>
 
         <label className="field">
@@ -53,13 +135,15 @@ export function LoginPage() {
             className="input"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter password (preview accepts any)"
+            placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+            minLength={mode === 'register' ? 8 : 1}
+            required={backendOnline === true}
           />
         </label>
 
-        <button type="submit" className="btn btn-primary" style={{ marginTop: 4 }}>
-          <Lock size={14} />
-          Enter Studio
+        <button type="submit" className="btn btn-primary" disabled={submitting} style={{ marginTop: 4 }}>
+          {mode === 'register' ? <UserPlus size={14} /> : <Lock size={14} />}
+          {submitting ? 'Please wait...' : mode === 'register' ? 'Create Free Account' : 'Sign In'}
         </button>
       </form>
     </div>

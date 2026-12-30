@@ -396,7 +396,8 @@ export function DashboardPage() {
                   {char.name}
                 </div>
                 <div className="text-xs text-muted">
-                  {char.referenceUrls.length} refs · {char.projectIds.length} projects
+                  {char.referenceUrls.length} {char.referenceUrls.length === 1 ? 'ref' : 'refs'} · {char.projectIds.length}{' '}
+                  {char.projectIds.length === 1 ? 'project' : 'projects'}
                 </div>
               </div>
             </button>
