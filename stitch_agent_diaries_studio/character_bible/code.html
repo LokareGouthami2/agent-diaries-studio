@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Bible — Agent Diaries Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399',
+        'on-success': '#052E16',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4A7FF',
+        'light-on-secondary-container': '#523787',
+        'light-tertiary': '#7D3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A15100',
+        'light-on-tertiary-container': '#FFE0CD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#523787',
+        'dark-on-secondary-container': '#C3A6FF',
+        'dark-tertiary': '#FFB784',
+        'dark-on-tertiary': '#4F2500',
+        'dark-tertiary-container': '#A15100',
+        'dark-on-tertiary-container': '#FFE0CD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#E8DFEE',
+        'dark-surface': '#15121B',
+        'dark-surface-dim': '#15121B',
+        'dark-surface-bright': '#3C3742',
+        'dark-surface-container-lowest': '#100D16',
+        'dark-surface-container-low': '#1D1A24',
+        'dark-surface-container': '#221E28',
+        'dark-surface-container-high': '#2C2833',
+        'dark-surface-container-highest': '#37333E',
+        'dark-on-surface': '#E8DFEE',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E8DFEE',
+        'dark-inverse-on-surface': '#332F39',
+        'dark-inverse-primary': '#732EE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Studio Sidebar (Shell Parity) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie_filter</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Agent Diaries</span>
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">STUDIO</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="#studio" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span>
+            <span data-design-text-token="label-lg">Studio</span>
+          </a>
+          <a href="#story-builder" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-lg">Story Builder</span>
+          </a>
+          <a href="#characters" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-dark-surface-container-high text-dark-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">face</span>
+            <span data-design-text-token="label-lg">Characters</span>
+          </a>
+          <a href="#editor" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_timeline</span>
+            <span data-design-text-token="label-lg">Editor</span>
+          </a>
+          <a href="#library" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg">Asset Library</span>
+          </a>
+          <a href="#history" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-3 pt-4 border-t border-dark-outline-variant">
+        <div class="p-3 rounded bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">PROVIDER</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-success" data-design-text-token="label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+              Online
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">gemini-omni-1.2-flash</span>
+        </div>
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="w-7 h-7 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">EV</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Elena Vance</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Studio Owner</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-page-margin">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-outline-variant">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Character Bible</h1>
+            <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Persistent character identities, visual traits, and reference sheets reused across projects.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex flex-col w-64">
+              <span class="sr-only font-label text-label-lg" data-design-text-token="label-lg">Search characters</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" placeholder="Search characters..." class="w-full rounded bg-dark-surface-container-lowest border border-dark-outline-variant pl-9 pr-3 py-2 text-body-md text-dark-on-surface placeholder:text-dark-outline focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              </div>
+            </label>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg hover:bg-dark-primary hover:text-dark-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg">New Character</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Master-Detail Layout: Character Cards Grid (7 cols) + Selected Identity Inspector (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Reusable Character Cards (7 cols) -->
+          <section aria-label="Character library" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+
+            <!-- Selected Character Card: Elias Vance -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-dark-surface-container border-2 border-dark-primary overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="aspect-[4/3] bg-dark-surface-container-highest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhrlD8-5bpJatpFvlMiWrwRI69kB7yb6DUqj14-eAszIPfat_HTTYmUVg6NvCr4VNsKP4yap83NQ6rb_RI2q9hcakOc1wYbxdpxSylylBcMnMPaUoWZU1rZzvRD68rpxFvnR7XFshDplNhMiYtB_MP75DTtfpe31u3wWDAFHqRpS55kwpAuWoI6jZLHPSLrw6ArxRziEGIbFdbOS0kd-i3iVKvEkAcYNJAus7VEkoErmAY" alt="Elias Vance portrait" class="w-full h-full object-cover">
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Elias Vance</h2>
+                    <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">CHR-014</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Protagonist</span>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">4 ref images</span>
+                  </div>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    11-year-old explorer in a weathered olive canvas jacket carrying a tarnished brass compass.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-4 py-3 border-t border-dark-outline-variant flex items-center justify-between gap-2">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Used in 2 projects</span>
+                <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">Inspecting</span>
+              </footer>
+            </article>
+
+            <!-- Character Card 2: Kaelen Voss -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col justify-between hover:border-dark-primary transition-colors duration-state-change">
+              <div>
+                <div class="aspect-[4/3] bg-dark-surface-container-highest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrByKQ6SjYl_v4MqaDyZYyimaKZ51uh8K9dcc95snCa83L2P0aToTvjmTh4fGQynKpgUyO8TzvNWUU-cLOQZ_URfDxq2sTyxMVQsnyhvXWEU7QVPQPutepO1iv5AH385NB45J5jLRWCx_sik1VGrmqCLZx52JRovIgV9VeHXgK4UCcrSPOxG4uB9zGHQTggM3FvjTehkC_0jgAu89vWimpynlGGx49c7lvQ6W1e1DmoD2zi_TJY" alt="Kaelen Voss portrait" class="w-full h-full object-cover">
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Kaelen Voss</h2>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">CHR-019</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Protagonist</span>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">6 ref images</span>
+                  </div>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    Sharp-eyed night courier in a matte charcoal high-collar coat with subtle violet piping.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-4 py-3 border-t border-dark-outline-variant flex items-center justify-between gap-2">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Used in 1 project</span>
+                <button type="button" class="font-label text-label-sm text-dark-on-surface hover:text-dark-primary" data-design-text-token="label-sm">Open Profile</button>
+              </footer>
+            </article>
+
+            <!-- Character Card 3: Dr. Mira Sato -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col justify-between hover:border-dark-primary transition-colors duration-state-change">
+              <div>
+                <div class="aspect-[4/3] bg-dark-surface-container-highest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_bE3gvB6zOChhgd7Q6o6xSOiPoew5pF5Qp4ECDRykOYLG_xbvRnN3F1IyHMsEns4R0UWl5fQ7OXseu7mW2XtkSlEZsfRl-5PCbbsbBQ2qaC8C1-gCWmSzmbtVatZjPj1DzV1CApg8352C5EIjiH_1m20FoZwntJgpYQLr1m3kVLqxcoR7scHhujk3hsR-L4KVqE3wcVxrAhISqN8rC-IMjGGenDzrm8RE5lRWXZkOPFOo" alt="Dr. Mira Sato portrait" class="w-full h-full object-cover">
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Dr. Mira Sato</h2>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">CHR-022</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Lead Specialist</span>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">3 ref images</span>
+                  </div>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    Composed orbital mission commander in a dark slate flight suit with subtle visor reflections.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-4 py-3 border-t border-dark-outline-variant flex items-center justify-between gap-2">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Used in 1 project</span>
+                <button type="button" class="font-label text-label-sm text-dark-on-surface hover:text-dark-primary" data-design-text-token="label-sm">Open Profile</button>
+              </footer>
+            </article>
+
+            <!-- Character Card 4: Oren -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col justify-between hover:border-dark-primary transition-colors duration-state-change">
+              <div>
+                <div class="aspect-[4/3] bg-dark-surface-container-highest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZe8-DJAvGbjZCwaBmpcPCi4OQvmxPxiSmJ95o_isXaC8yRF0ijkHT4-57fotYLpZyJpGXujNVarwKnJk3RBZcHvAywDzqtITFduBr5vTlvcVx9knOpx3bZcyPRMjVLSrU7zYh_LllpzDzhzg6hAqTaWF4aH17K3A5rOektTHUPS7gAuZuaw-kLaSqNTDBQ7K19mOXCXHM1t1NOBsHlzOjUZOjTkPGwecVKO6VOyaw_YM" alt="Oren portrait" class="w-full h-full object-cover">
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Oren</h2>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">CHR-008</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Supporting</span>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">5 ref images</span>
+                  </div>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                    Gentle lantern-maker with round brass spectacles, silver beard, and embroidered indigo vest.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-4 py-3 border-t border-dark-outline-variant flex items-center justify-between gap-2">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Used in 2 projects</span>
+                <button type="button" class="font-label text-label-sm text-dark-on-surface hover:text-dark-primary" data-design-text-token="label-sm">Open Profile</button>
+              </footer>
+            </article>
+
+          </section>
+
+          <!-- Selected Character Identity Inspector (5 cols) -->
+          <aside aria-label="Character identity details" class="lg:col-span-5 rounded-md bg-dark-surface-container border border-dark-outline-variant p-5 flex flex-col gap-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhrlD8-5bpJatpFvlMiWrwRI69kB7yb6DUqj14-eAszIPfat_HTTYmUVg6NvCr4VNsKP4yap83NQ6rb_RI2q9hcakOc1wYbxdpxSylylBcMnMPaUoWZU1rZzvRD68rpxFvnR7XFshDplNhMiYtB_MP75DTtfpe31u3wWDAFHqRpS55kwpAuWoI6jZLHPSLrw6ArxRziEGIbFdbOS0kd-i3iVKvEkAcYNJAus7VEkoErmAY" alt="Elias Vance" class="w-14 h-14 rounded object-cover shrink-0">
+                <div>
+                  <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">CHR-014 · LOCKED IDENTITY</span>
+                  <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Elias Vance</h2>
+                </div>
+              </div>
+              <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface hover:bg-dark-surface-container-highest">
+                <span data-design-text-token="label-sm">Create Variation</span>
+              </button>
+            </div>
+
+            <!-- Visual Identity Attributes -->
+            <div class="flex flex-col gap-3 pt-3 border-t border-dark-outline-variant">
+              <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Visual Identity</h3>
+              <dl class="grid grid-cols-2 gap-3">
+                <div class="p-2.5 rounded bg-dark-surface-container-low">
+                  <dt class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Hair &amp; Face</dt>
+                  <dd class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Tousled dark brown hair, pale freckled skin, hazel eyes</dd>
+                </div>
+                <div class="p-2.5 rounded bg-dark-surface-container-low">
+                  <dt class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Wardrobe</dt>
+                  <dd class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Weathered olive canvas field jacket, dark knit sweater</dd>
+                </div>
+                <div class="p-2.5 rounded bg-dark-surface-container-low">
+                  <dt class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Key Prop</dt>
+                  <dd class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Tarnished brass pocket compass on leather cord</dd>
+                </div>
+                <div class="p-2.5 rounded bg-dark-surface-container-low">
+                  <dt class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Movement &amp; Voice</dt>
+                  <dd class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Cautious steps, quiet curious whisper</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Reference Assets -->
+            <div class="flex flex-col gap-2.5 pt-3 border-t border-dark-outline-variant">
+              <div class="flex items-center justify-between">
+                <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Reference Sheet (4 / 6 max)</h3>
+                <button type="button" class="font-label text-label-sm text-dark-primary hover:underline" data-design-text-token="label-sm">+ Upload Ref</button>
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhrlD8-5bpJatpFvlMiWrwRI69kB7yb6DUqj14-eAszIPfat_HTTYmUVg6NvCr4VNsKP4yap83NQ6rb_RI2q9hcakOc1wYbxdpxSylylBcMnMPaUoWZU1rZzvRD68rpxFvnR7XFshDplNhMiYtB_MP75DTtfpe31u3wWDAFHqRpS55kwpAuWoI6jZLHPSLrw6ArxRziEGIbFdbOS0kd-i3iVKvEkAcYNJAus7VEkoErmAY" alt="Front portrait" class="aspect-square rounded object-cover border border-dark-primary">
+                <img src="images/image_1.png" alt="Forest scene reference" class="aspect-square rounded object-cover border border-dark-outline-variant">
+                <div class="aspect-square rounded bg-dark-surface-container-lowest border border-dashed border-dark-outline-variant flex items-center justify-center text-dark-outline">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_photo_alternate</span>
+                </div>
+                <div class="aspect-square rounded bg-dark-surface-container-lowest border border-dashed border-dark-outline-variant flex items-center justify-center text-dark-outline">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_photo_alternate</span>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Consistency Engine injects these traits and up to 3 reference images per character into Gemini Omni 1.2 Flash prompts.
+              </p>
+            </div>
+          </aside>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

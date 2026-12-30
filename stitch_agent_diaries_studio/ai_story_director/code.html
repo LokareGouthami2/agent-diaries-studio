@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Story Director — Agent Diaries Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399',
+        'on-success': '#052E16',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4A7FF',
+        'light-on-secondary-container': '#523787',
+        'light-tertiary': '#7D3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A15100',
+        'light-on-tertiary-container': '#FFE0CD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#1D1A24',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#DFD7E6',
+        'light-surface-bright': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F3EBFA',
+        'light-surface-container-high': '#EDE5F4',
+        'light-surface-container-highest': '#E8DFEE',
+        'light-on-surface': '#1D1A24',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'light-inverse-surface': '#332F39',
+        'light-inverse-on-surface': '#F6EEFC',
+        'light-inverse-primary': '#D2BBFF',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#523787',
+        'dark-on-secondary-container': '#C3A6FF',
+        'dark-tertiary': '#FFB784',
+        'dark-on-tertiary': '#4F2500',
+        'dark-tertiary-container': '#A15100',
+        'dark-on-tertiary-container': '#FFE0CD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#E8DFEE',
+        'dark-surface': '#15121B',
+        'dark-surface-dim': '#15121B',
+        'dark-surface-bright': '#3C3742',
+        'dark-surface-container-lowest': '#100D16',
+        'dark-surface-container-low': '#1D1A24',
+        'dark-surface-container': '#221E28',
+        'dark-surface-container-high': '#2C2833',
+        'dark-surface-container-highest': '#37333E',
+        'dark-on-surface': '#E8DFEE',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#E8DFEE',
+        'dark-inverse-on-surface': '#332F39',
+        'dark-inverse-primary': '#732EE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Studio Sidebar (Shell Parity) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie_filter</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Agent Diaries</span>
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">STUDIO</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="#studio" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span>
+            <span data-design-text-token="label-lg">Studio</span>
+          </a>
+          <a href="#story-builder" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-dark-surface-container-high text-dark-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-lg">Story Builder</span>
+          </a>
+          <a href="#characters" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">face</span>
+            <span data-design-text-token="label-lg">Characters</span>
+          </a>
+          <a href="#editor" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_timeline</span>
+            <span data-design-text-token="label-lg">Editor</span>
+          </a>
+          <a href="#library" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg">Asset Library</span>
+          </a>
+          <a href="#history" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-3 pt-4 border-t border-dark-outline-variant">
+        <div class="p-3 rounded bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">PROVIDER</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-success" data-design-text-token="label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+              Online
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">gemini-omni-1.2-flash</span>
+        </div>
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="w-7 h-7 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">EV</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Elena Vance</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Studio Owner</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-page-margin">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dark-outline-variant">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">THE WHISPERING DOOR</span>
+              <span class="text-dark-outline">·</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Zero video credits used in story mode</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">AI Story Director</h1>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Mode Tabs -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+              <div role="tablist" aria-label="Story modes" class="inline-flex items-center gap-1 p-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+                <button role="tab" id="tab-quick" aria-selected="false" tabindex="-1" class="px-3 py-1.5 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Quick Story</span>
+                </button>
+                <button role="tab" id="tab-advanced" aria-selected="true" tabindex="0" class="px-3 py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Advanced Director</span>
+                </button>
+              </div>
+            </div>
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary hover:text-dark-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie_edit</span>
+              <span data-design-text-token="label-lg">Send to Scene Director</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Two-Pane Story & Scene Breakdown Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Pane: Idea & Director Controls (5 cols) -->
+          <section aria-label="Story prompt and director settings" class="lg:col-span-5 rounded-md bg-dark-surface-container border border-dark-outline-variant p-5 flex flex-col gap-5">
+            <div class="flex flex-col gap-1.5">
+              <label for="story-idea" class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Core Story Idea</label>
+              <textarea id="story-idea" rows="4" class="w-full rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-3 text-body-md text-dark-on-surface placeholder:text-dark-outline focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">A young boy discovers a mysterious mossy wooden door hidden inside an abandoned pine forest. When his brass compass spins toward the keyhole, the forest shifts into twilight.</textarea>
+            </div>
+
+            <!-- Director Parameters Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Genre</span>
+                <select class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant px-3 py-2 text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                  <option selected>Dark Fantasy</option>
+                  <option>Sci-Fi Mystery</option>
+                  <option>Documentary</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Emotional Tone</span>
+                <select class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant px-3 py-2 text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                  <option selected>Atmospheric &amp; Wonder</option>
+                  <option>Suspenseful</option>
+                  <option>Melancholic</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Target Duration</span>
+                <select class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant px-3 py-2 font-mono text-mono-md text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                  <option selected>01:20 (8 scenes)</option>
+                  <option>00:45 (5 scenes)</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Visual Style</span>
+                <select class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant px-3 py-2 text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+                  <option selected>Cinematic Realism</option>
+                  <option>Original 3D Animation</option>
+                  <option>Stop-Motion</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Assigned Cast -->
+            <div class="flex flex-col gap-2 pt-2 border-t border-dark-outline-variant">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Assigned Cast</span>
+                <button type="button" class="font-label text-label-sm text-dark-primary hover:underline" data-design-text-token="label-sm">+ Link Character</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhrlD8-5bpJatpFvlMiWrwRI69kB7yb6DUqj14-eAszIPfat_HTTYmUVg6NvCr4VNsKP4yap83NQ6rb_RI2q9hcakOc1wYbxdpxSylylBcMnMPaUoWZU1rZzvRD68rpxFvnR7XFshDplNhMiYtB_MP75DTtfpe31u3wWDAFHqRpS55kwpAuWoI6jZLHPSLrw6ArxRziEGIbFdbOS0kd-i3iVKvEkAcYNJAus7VEkoErmAY" alt="Elias Vance" class="w-5 h-5 rounded-full object-cover">
+                  <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Elias Vance</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZe8-DJAvGbjZCwaBmpcPCi4OQvmxPxiSmJ95o_isXaC8yRF0ijkHT4-57fotYLpZyJpGXujNVarwKnJk3RBZcHvAywDzqtITFduBr5vTlvcVx9knOpx3bZcyPRMjVLSrU7zYh_LllpzDzhzg6hAqTaWF4aH17K3A5rOektTHUPS7gAuZuaw-kLaSqNTDBQ7K19mOXCXHM1t1NOBsHlzOjUZOjTkPGwecVKO6VOyaw_YM" alt="Oren" class="w-5 h-5 rounded-full object-cover">
+                  <span class="font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Oren (Keeper)</span>
+                </div>
+              </div>
+            </div>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Regenerate Story &amp; Breakdown</span>
+            </button>
+          </section>
+
+          <!-- Right Pane: Structured Story & Scene Breakdown (7 cols) -->
+          <section aria-label="Story structure and scene breakdown" class="lg:col-span-7 flex flex-col gap-gutter-md">
+
+            <!-- Narrative Arc Summary -->
+            <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-5 flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">STORY OUTLINE · EDITABLE</span>
+                  <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">The Whispering Door</h2>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm" data-design-text-token="label-sm">Approved</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-dark-outline-variant">
+                <div class="p-3 rounded bg-dark-surface-container-low flex flex-col gap-1">
+                  <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">ACT I · BEGINNING</span>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Elias follows his grandfather&#39;s erratic brass compass past the boundary ridge into the mist.</p>
+                </div>
+                <div class="p-3 rounded bg-dark-surface-container-low flex flex-col gap-1">
+                  <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">ACT II · DISCOVERY</span>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">He uncovers the freestanding oak door humming with violet light; Oren appears on the threshold.</p>
+                </div>
+                <div class="p-3 rounded bg-dark-surface-container-low flex flex-col gap-1">
+                  <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">ACT III · ENDING</span>
+                  <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Elias steps through as the forest dissolves into a starlit lantern archive.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Scene Breakdown List -->
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Scene Breakdown</h3>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Showing 4 of 8 scenes · 01:20 total</span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <!-- Scene 01 -->
+              <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-4 flex flex-col gap-2.5 hover:border-dark-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-dark-surface-container-highest text-dark-primary tabular-nums" data-design-text-token="mono-sm">SCENE 01</span>
+                    <h4 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">The Erratic Compass</h4>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10s · 16:9</span>
+                    <button type="button" aria-label="Edit scene 01" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Close-up tracking shot on Elias&#39;s gloved hand holding the brass compass as the needle locks onto the dense pine fog.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Camera: Low tracking</span>
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Narration: &#34;It only pointed north once.&#34;</span>
+                </div>
+              </article>
+
+              <!-- Scene 02 -->
+              <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-4 flex flex-col gap-2.5 hover:border-dark-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-dark-surface-container-highest text-dark-primary tabular-nums" data-design-text-token="mono-sm">SCENE 02</span>
+                    <h4 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Threshold in the Pines</h4>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12s · 16:9</span>
+                    <button type="button" aria-label="Edit scene 02" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Wide establishing shot as mist parts to reveal the freestanding mossy oak door humming with faint violet-amber light.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Camera: Slow dolly in</span>
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Cast: Elias Vance</span>
+                </div>
+              </article>
+
+              <!-- Scene 03 -->
+              <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-4 flex flex-col gap-2.5 hover:border-dark-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-dark-surface-container-highest text-dark-primary tabular-nums" data-design-text-token="mono-sm">SCENE 03</span>
+                    <h4 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">The Keeper&#39;s Warning</h4>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10s · 16:9</span>
+                    <button type="button" aria-label="Edit scene 03" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Over-the-shoulder shot as the door swings inward; Oren raises a warm paper lantern, inspecting Elias through brass spectacles.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Dialogue: &#34;You brought the brass key.&#34;</span>
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Cast: Elias, Oren</span>
+                </div>
+              </article>
+
+              <!-- Scene 04 -->
+              <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-4 flex flex-col gap-2.5 hover:border-dark-primary transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-dark-surface-container-highest text-dark-primary tabular-nums" data-design-text-token="mono-sm">SCENE 04</span>
+                    <h4 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Across the Threshold</h4>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14s · 16:9</span>
+                    <button type="button" aria-label="Edit scene 04" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Elias steps over the moss-covered threshold; twilight pine silhouettes dissolve into an endless river of floating lanterns.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Camera: Steadicam follow</span>
+                  <span class="font-label text-label-sm px-2 py-0.5 rounded bg-dark-surface-container-low text-dark-on-surface-variant" data-design-text-token="label-sm">Cast: Elias Vance</span>
+                </div>
+              </article>
+            </div>
+
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

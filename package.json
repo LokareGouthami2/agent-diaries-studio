@@ -1,0 +1,17 @@
+{
+  "name": "agent-diaries-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agent Diaries Studio — AI Filmmaking and Creative Production Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @agent-diaries/web run dev",
+    "dev:web": "npm --workspace @agent-diaries/web run dev",
+    "build": "npm --workspace @agent-diaries/web run build",
+    "test": "npm --workspace @agent-diaries/web run test",
+    "typecheck": "npm --workspace @agent-diaries/web run typecheck"
+  }
+}
